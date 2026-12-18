@@ -2,6 +2,7 @@
 (function () {
   const { DEFAULTS, DESIGN, TEXTOS, SECCIONES, FONTS, applyDesign, safeImg, clone, esc, clp, DIAS, ORDEN, COLORS, key, today, fmtDay, ICON, ICONN, api } = window.MQ;
   const $ = i => document.getElementById(i);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const sb = api.sb;
 
   if (!sb) { $("lmsg").textContent = "Falta configurar Supabase en js/config.js."; $("lbtn").disabled = true; return }
@@ -71,7 +72,7 @@
       for (let i = 1; i <= n; i++) {
         const d = new Date(aview.getFullYear(), aview.getMonth(), i), k = key(d), off = d < today || W.cerrado.includes(d.getDay()), t = (W.ocupado[k] && W.ocupado[k][asala]) || [];
         const res = RES.filter(r => r.fecha === k && r.sala_id === asala && r.estado !== "cancelada");
-        cells += `<div class="c ${off ? "off" : ""}"><b>${i} <span class="note" style="font-weight:400">${DIAS[d.getDay()].slice(0, 3)}</span></b>${off ? '<span class="note">Cerrado</span>' : W.bloques.map(b => {
+        cells += `<div class="c ${off ? "off" : ""} ${d < today ? "past" : ""}"><b>${i} <span class="note" style="font-weight:400">${DIAS[d.getDay()].slice(0, 3)}</span></b>${off ? `<span class="note">${d < today ? "Pasado" : "Cerrado"}</span>` : W.bloques.map(b => {
           const r = res.find(x => x.bloque === b.id);
           return r ? `<span class="res" title="${esc(r.nombre)}">${esc(b.nombre)}: ${esc(r.nombre.split(" ")[0])}${r.estado === "pendiente" ? " (pend.)" : ""}</span>`
             : `<button type="button" class="${t.includes(b.id) ? "on" : ""}" data-occ="${k}|${esc(b.id)}" aria-pressed="${t.includes(b.id)}">${esc(b.nombre)}</button>`
@@ -79,7 +80,7 @@
       }
       h = `<div class="ed"><p class="note">Los bloques en ciruela son reservas hechas en la web. Toca un bloque libre (verde) para bloquearlo a mano (arcilla), por ejemplo una reserva que llegó por teléfono. Luego guarda.</p>
       <div class="chk">${W.salas.map(s => `<label><input type="radio" name="asala" data-asala="${esc(s.id)}" ${s.id === asala ? "checked" : ""}>${esc(s.nombre)}</label>`).join("")}</div>
-      <div class="calhead"><button type="button" id="aprev" aria-label="Mes anterior">‹</button><h3>${aview.toLocaleDateString("es-CL", { month: "long", year: "numeric" })}</h3><button type="button" id="anext" aria-label="Mes siguiente">›</button></div>
+      <div class="calhead"><button type="button" id="aprev" aria-label="Mes anterior">‹</button><h3>${cap(aview.toLocaleDateString("es-CL", { month: "long", year: "numeric" }))}</h3><button type="button" id="anext" aria-label="Mes siguiente">›</button></div>
       <div class="occ">${cells}</div></div>`;
     }
     if (tab === "inscripciones") {

@@ -73,7 +73,7 @@ nav .links a:hover{background:color-mix(in srgb,var(--on) 14%,transparent)}
 .cal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .calhead button{background:var(--clay2);color:var(--ink);padding:10px 14px}
-.calhead h3{margin:0;text-transform:capitalize}
+.calhead h3{margin:0}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .grid .dn{font-size:13px;color:var(--soft);padding:4px 0}
 .grid button{min-height:44px;padding:0;border-radius:10px;font-weight:600;background:transparent;color:var(--ink);position:relative;justify-content:center}
@@ -128,7 +128,7 @@ footer{background:#1a0c14;color:#c9b5bb;font-size:14px;padding:20px max(5vw,16px
 .occ .c.off{opacity:.4}
 .occ .c button{min-height:24px;padding:2px 6px;font-size:12px;border-radius:6px;width:100%;margin-top:2px;justify-content:center;background:light-dark(#e6f4ec,#1d3328);color:var(--ink)}
 .occ .c button.on{background:var(--clay);color:var(--onc)}
-@media(max-width:600px){.occ{grid-template-columns:repeat(2,minmax(0,1fr))}.occ .pad{display:none}}
+@media(max-width:600px){.occ{grid-template-columns:repeat(2,minmax(0,1fr))}.occ .pad,.occ .past{display:none}}
 .hero .pic{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:18px 18px 0 0}
 nav b img{height:30px;width:auto;border-radius:6px}
 .secs{display:grid;gap:8px}
@@ -138,3 +138,18 @@ nav b img{height:30px;width:auto;border-radius:6px}
 .imgp{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .imgp img{max-height:120px;border-radius:10px;border:1px solid var(--line)}
 input[type=color]{padding:4px;width:100%;height:48px}
+@media(max-width:600px){
+nav .wrap{gap:4px;padding-block:8px}
+nav .links{margin-inline:-8px;scrollbar-width:none}
+nav .links a{padding:10px 8px;font-size:15px}
+.hero .cta .btn{flex:1 1 auto;justify-content:center}
+.opt{flex-wrap:wrap;gap:4px 14px}
+.opt .pr{margin-left:0;width:100%;display:flex;gap:6px;align-items:baseline}
+.opt .pr br{display:none}
+.cal{padding:12px}
+.grid{gap:3px}
+.atop{position:static;gap:8px}
+.atop button,.atop .btn{padding:8px 14px;font-size:15px}
+.tabs{padding-top:10px}
+.item select{width:100%}
+}

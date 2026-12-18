@@ -2,6 +2,7 @@
 (function () {
   const { DEFAULTS, applyDesign, clone, esc, clp, DIAS, ORDEN, safeColor, key, today, fmtDay, diasTxt, hnum, ICON, api } = window.MQ;
   const $ = i => document.getElementById(i);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
   let D = clone(DEFAULTS), TAKEN = {}, COUNTS = {};
   let cat = "Todos", sala = null, view = new Date(today.getFullYear(), today.getMonth(), 1), selDay = null, selBlock = null;
@@ -31,7 +32,7 @@
   };
   const drawOpts = () => $("opts").innerHTML = D.salas.map(s => `<button class="opt" aria-pressed="${s.id === sala}" data-sala="${esc(s.id)}"><div><strong>${esc(s.nombre)}</strong><span>${esc(s.desc)}</span></div><span class="pr">${clp(s.precio)}<br><span>por bloque</span></span></button>`).join("");
   const drawCal = () => {
-    $("mlabel").textContent = view.toLocaleDateString("es-CL", { month: "long", year: "numeric" });
+    $("mlabel").textContent = cap(view.toLocaleDateString("es-CL", { month: "long", year: "numeric" }));
     $("prev").disabled = view <= new Date(today.getFullYear(), today.getMonth(), 1);
     const first = (view.getDay() + 6) % 7, n = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
     let h = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"].map(x => `<span class="dn">${x}</span>`).join("") + "<span></span>".repeat(first);
