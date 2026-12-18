@@ -40,6 +40,72 @@
   };
   const ICONN = { move: "Movimiento", art: "Arte", sun: "Exterior" };
 
+
+  // Diseño editable desde el panel
+  const TEXTOS = [
+    ["marca", "Nombre en el menú", "Espacio Manquehua"],
+    ["nav_espacio", "Menú: el espacio", "El espacio"], ["nav_cursos", "Menú: cursos", "Cursos"], ["nav_horario", "Menú: horario", "Horario"], ["nav_arriendos", "Menú: arriendos", "Arriendos"], ["nav_contacto", "Menú: contacto", "Contacto"],
+    ["portada_titulo", "Portada: título", "Un lugar para crear, moverse y encontrarse"],
+    ["portada_texto", "Portada: texto", "Cursos y talleres para todas las edades, y salas que puedes arrendar por bloque para tus clases, ensayos o eventos."],
+    ["boton_1", "Portada: botón 1", "Ver cursos"], ["boton_2", "Portada: botón 2", "Arrendar una sala"],
+    ["espacio_titulo", "El espacio: título", "El espacio"], ["espacio_texto", "El espacio: texto", "Salas luminosas a los pies del cerro, equipadas para movimiento, arte y reuniones."], ["espacio_nota", "El espacio: nota al pie", "Contenido de ejemplo: reemplázalo con la información real del espacio."],
+    ["cursos_titulo", "Cursos: título", "Cursos y talleres"], ["cursos_texto", "Cursos: texto", ""], ["cursos_nota", "Cursos: nota al pie", "Cursos, precios y cupos de ejemplo."],
+    ["horario_titulo", "Horario: título", "Horario semanal"], ["horario_texto", "Horario: texto", "Todas las clases regulares de la semana. Toca una clase para inscribirte."],
+    ["arriendos_titulo", "Arriendos: título", "Arriendo de salas"], ["arriendos_texto", "Arriendos: texto", "Elige la sala, revisa los días disponibles y reserva por bloque."], ["arriendos_nota", "Arriendos: nota al pie", "Precios y fechas ocupadas de ejemplo."],
+    ["contacto_titulo", "Contacto: título", "Visítanos"], ["contacto_sub", "Contacto: subtítulo 1", "Contacto"], ["atencion_sub", "Contacto: subtítulo 2", "Atención"],
+    ["pie", "Pie de página", "Espacio Manquehua"],
+  ];
+  const SECCIONES = [["espacio", "El espacio"], ["cursos", "Cursos"], ["horario", "Horario"], ["arriendos", "Arriendos"], ["contacto", "Contacto"]];
+  const FONTS = ["Outfit", "DM Sans", "Poppins", "Montserrat", "Nunito", "Raleway", "Josefin Sans", "Archivo", "Space Grotesk", "Work Sans", "Playfair Display", "Fraunces", "Lora", "DM Serif Display", "Cormorant Garamond", "Abril Fatface", "Caveat"];
+  const DESIGN = {
+    colores: { principal: "#3a1f2b", acento: "#c4552d", detalle: "#7cc4e8", fondo: "#ffffff", suave: "#fbe9e1" },
+    fuentes: { titulos: "Outfit", texto: "Outfit" },
+    textos: Object.fromEntries(TEXTOS.map(t => [t[0], t[2]])),
+    orden: SECCIONES.map(s => s[0]),
+    ocultas: [],
+    portada: "", logo: "",
+  };
+  DEFAULTS.diseno = DESIGN;
+
+  const hex = c => /^#[0-9a-f]{6}$/i.test(c || "") ? c : null;
+  const lum = c => { const v = [1, 3, 5].map(i => { const x = parseInt(c.slice(i, i + 2), 16) / 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4 }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2] };
+  const onColor = c => lum(c) > .4 ? "#1c1218" : "#ffffff";
+  const safeImg = u => typeof u === "string" && (/^data:image\/(png|jpe?g|webp|gif);base64,/.test(u) || /^https:\/\//.test(u)) ? u : "";
+
+  // Aplica el diseño guardado a la página (solo lo que existe en ella)
+  function applyDesign(dz) {
+    const d = { ...DESIGN, ...(dz || {}) }, col = { ...DESIGN.colores, ...(d.colores || {}) }, f = { ...DESIGN.fuentes, ...(d.fuentes || {}) }, tx = { ...DESIGN.textos, ...(d.textos || {}) };
+    const r = document.documentElement.style;
+    const P = hex(col.principal) || DESIGN.colores.principal, A = hex(col.acento) || DESIGN.colores.acento;
+    r.setProperty("--plum", P); r.setProperty("--clay", A); r.setProperty("--sky", hex(col.detalle) || DESIGN.colores.detalle);
+    r.setProperty("--on", onColor(P)); r.setProperty("--on2", onColor(P) === "#ffffff" ? "#ffffffcc" : "#1c1218cc"); r.setProperty("--onc", onColor(A));
+    r.setProperty("--bg", `light-dark(${hex(col.fondo) || "#ffffff"},#1c1218)`); r.setProperty("--clay2", `light-dark(${hex(col.suave) || "#fbe9e1"},#3a1e1a)`);
+    const fb = FONTS.includes(f.texto) ? f.texto : "Outfit", fh = FONTS.includes(f.titulos) ? f.titulos : "Outfit";
+    r.setProperty("--fb", `"${fb}"`); r.setProperty("--fh", `"${fh}"`);
+    const link = document.getElementById("fontlink");
+    if (link) link.href = "https://fonts.googleapis.com/css2?" + [...new Set([fb, fh])].map(n => "family=" + n.replace(/ /g, "+") + (n === "Caveat" || n === "Abril Fatface" || n === "DM Serif Display" ? "" : ":wght@300;400;600;800")).join("&") + "&display=swap";
+    document.querySelectorAll("[data-t]").forEach(el => { const v = tx[el.dataset.t] ?? ""; el.textContent = v; el.hidden = !String(v).trim() });
+    const main = document.getElementById("main");
+    if (main) {
+      const orden = [...(d.orden || []).filter(id => SECCIONES.some(s => s[0] === id)), ...SECCIONES.map(s => s[0]).filter(id => !(d.orden || []).includes(id))];
+      const links = document.querySelector("nav .links");
+      orden.forEach(id => {
+        const sec = document.getElementById(id), a = links && links.querySelector(`a[href="#${id}"]`), off = (d.ocultas || []).includes(id);
+        if (sec) { main.appendChild(sec); sec.hidden = off }
+        if (a) { links.appendChild(a); if (off) a.hidden = true }
+      });
+      document.querySelectorAll('.cta a[href^="#"]').forEach(a => { if ((d.ocultas || []).includes(a.getAttribute("href").slice(1))) a.hidden = true });
+    }
+    const pic = safeImg(d.portada), svg = document.getElementById("heroSvg");
+    if (svg) {
+      let img = document.getElementById("heroImg");
+      if (pic) { if (!img) { img = document.createElement("img"); img.id = "heroImg"; img.className = "pic"; img.alt = ""; svg.after(img) } img.src = pic; svg.style.display = "none" }
+      else { if (img) img.remove(); svg.style.display = "" }
+    }
+    const logo = safeImg(d.logo), slot = document.getElementById("logoSlot");
+    if (slot) { const svgL = slot.querySelector("svg"); let im = slot.querySelector("img"); if (logo) { if (!im) { im = document.createElement("img"); im.alt = ""; slot.appendChild(im) } im.src = logo; if (svgL) svgL.style.display = "none" } else { if (im) im.remove(); if (svgL) svgL.style.display = "" } }
+  }
+
   const cfg = window.MQ_CONFIG || {};
   const sb = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase) ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
 
@@ -50,7 +116,11 @@
       if (!sb) return clone(DEFAULTS);
       const { data, error } = await sb.from("contenido").select("data").eq("id", 1).maybeSingle();
       if (error) throw error;
-      return data ? { ...clone(DEFAULTS), ...data.data } : clone(DEFAULTS);
+      if (!data) return clone(DEFAULTS);
+      const c = { ...clone(DEFAULTS), ...data.data };
+      c.diseno = { ...clone(DESIGN), ...(data.data.diseno || {}) };
+      c.diseno.textos = { ...DESIGN.textos, ...(c.diseno.textos || {}) };
+      return c;
     },
     // Bloques ya pedidos o confirmados: { "AAAA-MM-DD": { sala: ["m"] } }
     async taken() {
@@ -72,5 +142,5 @@
     async reservar(row) { const { error } = await sb.from("reservas").insert(row); if (error) throw error; },
   };
 
-  window.MQ = { DEFAULTS, clone, esc, clp, DIAS, ORDEN, COLORS, safeColor, key, today, fmtDay, diasTxt, hnum, ICON, ICONN, api };
+  window.MQ = { DEFAULTS, DESIGN, TEXTOS, SECCIONES, FONTS, applyDesign, safeImg, clone, esc, clp, DIAS, ORDEN, COLORS, safeColor, key, today, fmtDay, diasTxt, hnum, ICON, ICONN, api };
 })();

@@ -1,6 +1,6 @@
 // Panel: edita el contenido de la web y gestiona inscripciones y reservas.
 (function () {
-  const { DEFAULTS, clone, esc, clp, DIAS, ORDEN, COLORS, key, today, fmtDay, ICON, ICONN, api } = window.MQ;
+  const { DEFAULTS, DESIGN, TEXTOS, SECCIONES, FONTS, applyDesign, safeImg, clone, esc, clp, DIAS, ORDEN, COLORS, key, today, fmtDay, ICON, ICONN, api } = window.MQ;
   const $ = i => document.getElementById(i);
   const sb = api.sb;
 
@@ -10,7 +10,7 @@
   let INS = [], RES = [];
   const setStatus = t => $("astatus").textContent = t;
   const mark = () => { dirty = true; setStatus("Hay cambios sin guardar.") };
-  const TABS = [["general", "General"], ["cursos", "Cursos y horario"], ["salas", "Salas y bloques"], ["fechas", "Calendario de salas"], ["inscripciones", "Inscripciones"], ["reservas", "Reservas"]];
+  const TABS = [["general", "General"], ["diseno", "Diseño"], ["cursos", "Cursos y horario"], ["salas", "Salas y bloques"], ["fechas", "Calendario de salas"], ["inscripciones", "Inscripciones"], ["reservas", "Reservas"]];
   const ESTADOS = ["pendiente", "confirmada", "cancelada"];
   const fld = (lab, path, val, type = "text", extra = "") => `<label>${lab}<input data-p="${path}" type="${type}" value="${esc(val)}" ${extra}></label>`;
   const when = s => new Date(s).toLocaleString("es-CL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -29,6 +29,24 @@
       ${fld("Dirección", "config.direccion", c.direccion)}
       <label>Horario de atención<textarea data-p="config.atencion" rows="3">${esc(c.atencion)}</textarea></label></div>
       <div class="ed"><h3>Días cerrados</h3><p class="note">Estos días no se pueden reservar salas.</p><div class="chk">${ORDEN.map(d => `<label><input type="checkbox" data-closed="${d}" ${W.cerrado.includes(d) ? "checked" : ""}>${DIAS[d]}</label>`).join("")}</div></div>`;
+    }
+    if (tab === "diseno") {
+      const z = W.diseno, c = z.colores, f = z.fuentes;
+      const col = (k, lab) => `<label>${lab}<input type="color" data-p="diseno.colores.${k}" value="${esc(c[k])}"></label>`;
+      const fsel = (k, lab) => `<label>${lab}<select data-p="diseno.fuentes.${k}">${FONTS.map(n => `<option ${n === f[k] ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
+      const img = (k, lab, hint) => `<div class="ed"><h3>${lab}</h3><p class="note">${hint}</p><div class="imgp">${safeImg(z[k]) ? `<img src="${esc(z[k])}" alt="">` : '<span class="note">Sin imagen: se usa la ilustración original.</span>'}
+        <label class="btn ghost" style="cursor:pointer">Subir imagen<input type="file" accept="image/*" data-img="${k}" hidden></label>${z[k] ? `<button type="button" class="del" data-noimg="${k}">Quitar</button>` : ""}</div></div>`;
+      const orden = [...z.orden.filter(id => SECCIONES.some(s => s[0] === id)), ...SECCIONES.map(s => s[0]).filter(id => !z.orden.includes(id))];
+      h = `<p class="note">Los cambios se ven en "Vista previa" antes de guardar. Deja un texto vacío para ocultarlo.</p>
+      <div class="actions" style="justify-content:flex-start;margin-bottom:14px"><button type="button" id="preview">Vista previa</button><button type="button" class="ghost" id="resetDesign">Volver al diseño original</button></div>
+      <div class="ed"><h3>Colores</h3><div class="g">${col("principal", "Principal (menú, portada, contacto)")}${col("acento", "Acento (botones)")}${col("detalle", "Detalle")}${col("fondo", "Fondo")}${col("suave", "Fondo suave (bandas, etiquetas)")}</div></div>
+      <div class="ed"><h3>Tipografías</h3><div class="g">${fsel("titulos", "Títulos")}${fsel("texto", "Texto")}</div></div>
+      ${img("portada", "Imagen de portada", "Reemplaza la ilustración del cerro. Ideal horizontal, como una foto del espacio.")}
+      ${img("logo", "Logo", "Se muestra junto al nombre en el menú.")}
+      <div class="ed"><h3>Secciones</h3><p class="note">Ordénalas con las flechas y elige cuáles se muestran.</p><div class="secs">${orden.map((id, i) => `<div class="sec"><strong>${esc(SECCIONES.find(s => s[0] === id)[1])}</strong>
+        <label style="flex-direction:row;display:flex;align-items:center;gap:6px;font-weight:400"><input type="checkbox" data-show="${id}" ${z.ocultas.includes(id) ? "" : "checked"} style="width:18px;height:18px;min-height:auto">Mostrar</label>
+        <button type="button" data-mv="${i}|-1" ${i ? "" : "disabled"} aria-label="Subir">↑</button><button type="button" data-mv="${i}|1" ${i < orden.length - 1 ? "" : "disabled"} aria-label="Bajar">↓</button></div>`).join("")}</div></div>
+      <div class="ed"><h3>Textos</h3>${TEXTOS.map(([k, lab]) => `<label>${esc(lab)}<textarea data-p="diseno.textos.${k}" rows="${(z.textos[k] || "").length > 60 ? 3 : 1}">${esc(z.textos[k] ?? "")}</textarea></label>`).join("")}</div>`;
     }
     if (tab === "cursos") {
       h = '<p class="note">"Inscritos fuera de la web" suma a las inscripciones hechas en la web para calcular los cupos que quedan.</p>' + W.cursos.map((c, i) => `<div class="ed"><div class="hd"><h3>${esc(c.nombre || "Curso nuevo")}</h3><button type="button" class="del" data-del="cursos.${i}">Eliminar</button></div>
@@ -75,19 +93,29 @@
     $("apane").innerHTML = h;
   };
 
+  // Reduce una imagen a un ancho máximo y la devuelve como data URL
+  const shrink = (file, max) => new Promise((ok, fail) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / img.width), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(max < 500 ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", .82)) };
+    img.onerror = () => { URL.revokeObjectURL(url); fail() }; img.src = url;
+  });
   const setPath = (p, val) => { const k = p.split("."); let o = W; for (let i = 0; i < k.length - 1; i++) o = o[k[i]]; const last = k[k.length - 1]; o[last] = typeof o[last] === "number" ? (Number(val) || 0) : val };
   $("atabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (!b) return; tab = b.dataset.tab; drawTabs(); drawPane() });
   $("apane").addEventListener("input", e => {
     const t = e.target;
     if (t.dataset.estado) return;
-    if (t.dataset.p) { setPath(t.dataset.p, t.value); mark(); return }
+    if (t.dataset.p) { setPath(t.dataset.p, t.value); mark(); if (t.dataset.p.startsWith("diseno.colores")) applyDesign(W.diseno); return }
     if (t.dataset.closed) { const d = +t.dataset.closed; W.cerrado = t.checked ? [...new Set([...W.cerrado, d])] : W.cerrado.filter(x => x !== d); mark(); return }
     if (t.dataset.day) { const [i, d] = t.dataset.day.split(":").map(Number), c = W.cursos[i]; c.dias = t.checked ? [...new Set([...(c.dias || []), d])].sort() : (c.dias || []).filter(x => x !== d); mark(); return }
-    if (t.dataset.asala) { asala = t.dataset.asala; drawPane() }
+    if (t.dataset.asala) { asala = t.dataset.asala; drawPane(); return }
+    if (t.dataset.show) { const id = t.dataset.show, z = W.diseno; z.ocultas = t.checked ? z.ocultas.filter(x => x !== id) : [...new Set([...z.ocultas, id])]; mark(); return }
   });
   $("apane").addEventListener("change", async e => {
     const t = e.target;
     if (t.dataset.p && t.tagName === "SELECT") { setPath(t.dataset.p, t.value); mark(); return }
+    if (t.dataset.img) { const file = t.files && t.files[0]; if (!file) return; setStatus("Procesando imagen…");
+      try { W.diseno[t.dataset.img] = await shrink(file, t.dataset.img === "logo" ? 240 : 1600); mark(); drawPane() } catch { setStatus("No se pudo leer esa imagen.") } return }
     if (t.dataset.estado) {
       const [tbl, id] = t.dataset.estado.split("|"), list = tbl === "reservas" ? RES : INS, r = list.find(x => x.id === id), prev = r.estado;
       t.disabled = true;
@@ -99,6 +127,10 @@
   });
   $("apane").addEventListener("click", e => {
     const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.noimg) { W.diseno[t.dataset.noimg] = ""; mark(); drawPane(); return }
+    if (t.dataset.mv) { const [i, dir] = t.dataset.mv.split("|").map(Number), z = W.diseno, o = [...z.orden.filter(id => SECCIONES.some(s => s[0] === id)), ...SECCIONES.map(s => s[0]).filter(id => !z.orden.includes(id))]; [o[i], o[i + dir]] = [o[i + dir], o[i]]; z.orden = o; mark(); drawPane(); return }
+    if (t.id === "resetDesign") { W.diseno = clone(DESIGN); applyDesign(W.diseno); mark(); drawPane(); return }
+    if (t.id === "preview") { try { localStorage.setItem("mq_preview", JSON.stringify(W)); window.open("./?vista-previa", "_blank") } catch { setStatus("La vista previa no está disponible: la imagen puede ser muy grande.") } return }
     if (t.dataset.del) { const [a, i] = t.dataset.del.split("."); W[a].splice(+i, 1); mark(); drawPane(); return }
     if (t.id === "addCurso") { W.cursos.push({ id: "c" + Date.now().toString(36), nombre: "", cat: "", prof: "", dias: [], h: "18:00", dur: "60 min", precio: 0, cupos: 10, inscritos: 0, c: "#c4552d" }); mark(); drawPane(); return }
     if (t.id === "addSala") { W.salas.push({ id: "s" + Date.now().toString(36), nombre: "", desc: "", precio: 0, icon: "move" }); mark(); drawPane(); return }
@@ -111,7 +143,7 @@
       mark(); drawPane();
     }
   });
-  $("aundo").addEventListener("click", () => { W = clone(D); dirty = false; setStatus("Cambios descartados."); drawPane() });
+  $("aundo").addEventListener("click", () => { W = clone(D); applyDesign(W.diseno); dirty = false; setStatus("Cambios descartados."); drawPane() });
   $("asave").addEventListener("click", async () => {
     if (saving) return; saving = true; $("asave").disabled = true; setStatus("Guardando…");
     W.cursos.forEach(c => { c.nombre = c.nombre || "Curso sin nombre"; c.cat = c.cat || "Otros" }); W.salas.forEach(s => s.nombre = s.nombre || "Sala sin nombre");
@@ -127,7 +159,7 @@
   const loadAll = async () => {
     setStatus("Cargando…");
     try {
-      D = await api.content(); W = clone(D);
+      D = await api.content(); W = clone(D); applyDesign(D.diseno);
       const [a, b] = await Promise.all([
         sb.from("inscripciones").select("*").order("created_at", { ascending: false }).limit(500),
         sb.from("reservas").select("*").gte("fecha", key(new Date(today.getTime() - 60 * 864e5))).order("fecha").limit(1000),

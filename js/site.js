@@ -1,6 +1,6 @@
 // Web pública: muestra el contenido y recibe inscripciones y reservas.
 (function () {
-  const { DEFAULTS, clone, esc, clp, DIAS, ORDEN, safeColor, key, today, fmtDay, diasTxt, hnum, ICON, api } = window.MQ;
+  const { DEFAULTS, applyDesign, clone, esc, clp, DIAS, ORDEN, safeColor, key, today, fmtDay, diasTxt, hnum, ICON, api } = window.MQ;
   const $ = i => document.getElementById(i);
 
   let D = clone(DEFAULTS), TAKEN = {}, COUNTS = {};
@@ -47,6 +47,7 @@
     $("blockArea").innerHTML = `<h3 style="margin-top:16px;font-size:17px">${esc(fmtDay(d))}</h3><div class="blocks">${D.bloques.map(b => `<button data-block="${esc(b.id)}" ${t.includes(b.id) ? "disabled" : ""} aria-pressed="${selBlock === b.id}">${esc(b.nombre)} · ${esc(b.h)}</button>`).join("")}</div><div style="margin-top:14px"><button id="reservar" ${selBlock ? "" : "disabled"}>Solicitar reserva</button></div>`;
   };
   const render = () => {
+    applyDesign(D.diseno);
     if (!D.salas.some(s => s.id === sala)) sala = D.salas[0]?.id ?? null;
     if (selDay && status(new Date(selDay + "T00:00")) === "full") { selDay = null; selBlock = null }
     if (selDay && selBlock && taken(selDay, sala).includes(selBlock)) selBlock = null;
@@ -84,9 +85,11 @@
   $("fcancel").addEventListener("click", () => dlg.close());
   $("close").addEventListener("click", () => dlg.close());
 
+  // Vista previa desde el panel (cambios sin guardar)
+  const preview = () => { if (!/vista-previa/.test(location.search)) return null; try { const p = JSON.parse(localStorage.getItem("mq_preview")); if (!p) return null; const c = { ...clone(DEFAULTS), ...p }; c.diseno = { ...DEFAULTS.diseno, ...(p.diseno || {}) }; return c } catch { return null } };
   const refresh = async () => {
     const [d, t, c] = await Promise.all([api.content(), api.taken(), api.counts()]);
-    D = d; TAKEN = t; COUNTS = c; render();
+    D = preview() || d; TAKEN = t; COUNTS = c; render();
   };
 
   $("f").addEventListener("submit", async e => {
@@ -130,6 +133,8 @@
   dlg.addEventListener("close", () => { const p = $("ferr"); if (p) p.remove() });
   $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("msg").value); $("copy").textContent = "Copiado" } catch { $("msg").select() } });
 
+  D = preview() || D;
+  if (preview()) { const b = document.createElement("div"); b.textContent = "Vista previa: estos cambios aún no están guardados."; b.style.cssText = "position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#1c1218;color:#fff;padding:10px 16px;border-radius:99px;z-index:9;font-size:14px"; document.body.appendChild(b) }
   render();
   if (api.online) refresh().catch(err => console.warn("No se pudieron cargar los datos", err));
 })();

@@ -6,27 +6,27 @@
 <title>Espacio Manquehua</title>
 <meta name="claude:search" content="Sitio web de un espacio cultural y de bienestar con cursos, horario semanal y salas en arriendo. Las personas ven los cursos, se inscriben y eligen fecha y bloque disponible para arrendar una sala en un calendario. Incluye un panel de administración para editar el contenido y revisar inscripciones y reservas. Diseño de póster ilustrado con un cerro al atardecer en tonos arcilla y ciruela.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link id="fontlink" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 
 <nav aria-label="Principal"><div class="wrap">
-  <b><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M0 22 L11 4 L16 11 L20 6 L30 22Z" fill="#c4552d"/><circle cx="24" cy="5" r="3" fill="#7cc4e8"/></svg>Espacio Manquehua</b>
+  <b><span id="logoSlot"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M0 22 L11 4 L16 11 L20 6 L30 22Z" fill="#c4552d"/><circle cx="24" cy="5" r="3" fill="#7cc4e8"/></svg></span><span data-t="marca">Espacio Manquehua</span></b>
   <div class="links">
-    <a href="#espacio">El espacio</a><a href="#cursos">Cursos</a><a href="#horario">Horario</a><a href="#arriendos">Arriendos</a><a href="#contacto">Contacto</a>
+    <a href="#espacio" data-t="nav_espacio">El espacio</a><a href="#cursos" data-t="nav_cursos">Cursos</a><a href="#horario" data-t="nav_horario">Horario</a><a href="#arriendos" data-t="nav_arriendos">Arriendos</a><a href="#contacto" data-t="nav_contacto">Contacto</a>
   </div>
 </div></nav>
 
 <header class="hero">
   <div class="wrap">
     <div>
-      <h1>Un lugar para crear, moverse y encontrarse</h1>
-      <p>Cursos y talleres para todas las edades, y salas que puedes arrendar por bloque para tus clases, ensayos o eventos.</p>
-      <div class="cta"><a class="btn" href="#cursos">Ver cursos</a><a class="btn ghost" href="#arriendos">Arrendar una sala</a></div>
+      <h1 data-t="portada_titulo">Un lugar para crear, moverse y encontrarse</h1>
+      <p data-t="portada_texto">Cursos y talleres para todas las edades, y salas que puedes arrendar por bloque para tus clases, ensayos o eventos.</p>
+      <div class="cta"><a class="btn" href="#cursos" data-t="boton_1">Ver cursos</a><a class="btn ghost" href="#arriendos" data-t="boton_2">Arrendar una sala</a></div>
       <div class="facts" id="facts"></div>
     </div>
-    <svg viewBox="0 0 640 420" role="img" aria-label="Ilustración del cerro Manquehua al atardecer con el espacio a sus pies">
+    <svg id="heroSvg" viewBox="0 0 640 420" role="img" aria-label="Ilustración del cerro Manquehua al atardecer con el espacio a sus pies">
       <defs>
         <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f2b"/><stop offset="1" stop-color="#e98a5c"/></linearGradient>
         <linearGradient id="m1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8e3d2a"/><stop offset="1" stop-color="#5a2430"/></linearGradient>
@@ -55,29 +55,31 @@
   </div>
 </header>
 
+<main id="main">
 <section class="band" id="espacio"><div class="wrap">
-  <h2>El espacio</h2>
-  <p>Salas luminosas a los pies del cerro, equipadas para movimiento, arte y reuniones.</p>
+  <h2 data-t="espacio_titulo">El espacio</h2>
+  <p data-t="espacio_texto">Salas luminosas a los pies del cerro, equipadas para movimiento, arte y reuniones.</p>
   <div class="salas" id="salas"></div>
-  <p class="sample">Contenido de ejemplo: reemplázalo con la información real del espacio.</p>
+  <p class="sample" data-t="espacio_nota">Contenido de ejemplo: reemplázalo con la información real del espacio.</p>
 </div></section>
 
-<section class="band" id="cursos" style="padding-top:0"><div class="wrap">
-  <h2>Cursos y talleres</h2>
+<section class="band" id="cursos"><div class="wrap">
+  <h2 data-t="cursos_titulo">Cursos y talleres</h2>
+  <p data-t="cursos_texto"></p>
   <div class="filters" id="filters" role="group" aria-label="Filtrar por categoría"></div>
   <div class="cursos" id="cursosList"></div>
-  <p class="sample">Cursos, precios y cupos de ejemplo.</p>
+  <p class="sample" data-t="cursos_nota">Cursos, precios y cupos de ejemplo.</p>
 </div></section>
 
 <section class="band horario" id="horario"><div class="wrap">
-  <h2>Horario semanal</h2>
-  <p>Todas las clases regulares de la semana. Toca una clase para inscribirte.</p>
+  <h2 data-t="horario_titulo">Horario semanal</h2>
+  <p data-t="horario_texto">Todas las clases regulares de la semana. Toca una clase para inscribirte.</p>
   <div class="week" id="week"></div>
 </div></section>
 
 <section class="band" id="arriendos"><div class="wrap">
-  <h2>Arriendo de salas</h2>
-  <p>Elige la sala, revisa los días disponibles y reserva por bloque.</p>
+  <h2 data-t="arriendos_titulo">Arriendo de salas</h2>
+  <p data-t="arriendos_texto">Elige la sala, revisa los días disponibles y reserva por bloque.</p>
   <div class="arr">
     <div class="opts" id="opts" role="group" aria-label="Salas para arrendar"></div>
     <div class="cal">
@@ -87,15 +89,16 @@
       <div id="blockArea"><p class="cupos" style="margin-top:14px">Elige un día para ver los bloques libres.</p></div>
     </div>
   </div>
-  <p class="sample">Precios y fechas ocupadas de ejemplo.</p>
+  <p class="sample" data-t="arriendos_nota">Precios y fechas ocupadas de ejemplo.</p>
 </div></section>
 
 <section class="band contacto" id="contacto"><div class="wrap">
-  <div><h2>Visítanos</h2><p id="dir"></p></div>
-  <div><h3>Contacto</h3><p id="contact"></p></div>
-  <div><h3>Atención</h3><p id="hours"></p></div>
+  <div><h2 data-t="contacto_titulo">Visítanos</h2><p id="dir"></p></div>
+  <div><h3 data-t="contacto_sub">Contacto</h3><p id="contact"></p></div>
+  <div><h3 data-t="atencion_sub">Atención</h3><p id="hours"></p></div>
 </div></section>
-<footer>Espacio Manquehua · <a href="https://www.instagram.com/espacio_manquehua/">@espacio_manquehua</a> · <a href="admin.html">Administrar</a></footer>
+</main>
+<footer><span data-t="pie">Espacio Manquehua</span> · <a href="https://www.instagram.com/espacio_manquehua/">@espacio_manquehua</a> · <a href="admin.html">Administrar</a></footer>
 
 <dialog id="dlg">
   <form id="f" method="dialog">
