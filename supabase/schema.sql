@@ -88,5 +88,12 @@ language sql stable security definer set search_path = public as $$
 $$;
 grant execute on function public.inscritos_por_curso() to anon, authenticated;
 
+grant usage on schema public to anon, authenticated;
+grant select on public.contenido to anon, authenticated;
+grant insert, update, delete on public.contenido to authenticated;
+grant insert on public.inscripciones, public.reservas to anon, authenticated;
+grant select, update, delete on public.inscripciones, public.reservas to authenticated;
+grant select on public.admins to authenticated;
+
 -- CAMBIA ESTE CORREO por el tuyo (el mismo con que crearás el usuario en Authentication → Users)
 insert into public.admins (email) values ('tu-correo@ejemplo.com') on conflict do nothing;
