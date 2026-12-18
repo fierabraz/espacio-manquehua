@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel · Espacio Manquehua</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.login{max-width:420px;margin:8vh auto;padding:0 16px}
+.login form{display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.list{display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.item .who{font-size:14px;color:var(--soft)}
+.item select{min-width:140px}
+.pill{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--clay2);color:var(--clay);margin-left:6px}
+.occ .c .res{font-size:12px;background:var(--plum);color:#fff;border-radius:6px;padding:2px 6px;margin-top:2px;display:block}
+@media(max-width:560px){.item{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="login" id="loginBox">
+  <h1 style="font-size:34px">Panel de administración</h1>
+  <form id="lf">
+    <label>Correo<input id="lemail" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input id="lpass" type="password" autocomplete="current-password" required></label>
+    <button type="submit" id="lbtn">Entrar</button>
+    <p class="note" id="lmsg"></p>
+  </form>
+  <p class="note"><a href="./">Volver a la web</a></p>
+</div>
+
+<section id="panel" hidden aria-label="Panel de administración">
+  <div class="atop"><b>Panel · Espacio Manquehua</b>
+    <button class="ghost" id="aundo" type="button">Descartar cambios</button>
+    <button id="asave" type="button">Guardar y publicar</button>
+    <a class="btn ghost" href="./" target="_blank" rel="noopener">Ver la web</a>
+    <button class="ghost" id="logout" type="button">Salir</button>
+    <span class="st" id="astatus">Cargando…</span>
+  </div>
+  <div class="tabs" id="atabs" role="group" aria-label="Secciones del panel"></div>
+  <div class="apane" id="apane"></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

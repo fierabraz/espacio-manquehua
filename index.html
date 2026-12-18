@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espacio Manquehua</title>
+<meta name="claude:search" content="Sitio web de un espacio cultural y de bienestar con cursos, horario semanal y salas en arriendo. Las personas ven los cursos, se inscriben y eligen fecha y bloque disponible para arrendar una sala en un calendario. Incluye un panel de administración para editar el contenido y revisar inscripciones y reservas. Diseño de póster ilustrado con un cerro al atardecer en tonos arcilla y ciruela.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<nav aria-label="Principal"><div class="wrap">
+  <b><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M0 22 L11 4 L16 11 L20 6 L30 22Z" fill="#c4552d"/><circle cx="24" cy="5" r="3" fill="#7cc4e8"/></svg>Espacio Manquehua</b>
+  <div class="links">
+    <a href="#espacio">El espacio</a><a href="#cursos">Cursos</a><a href="#horario">Horario</a><a href="#arriendos">Arriendos</a><a href="#contacto">Contacto</a>
+  </div>
+</div></nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Un lugar para crear, moverse y encontrarse</h1>
+      <p>Cursos y talleres para todas las edades, y salas que puedes arrendar por bloque para tus clases, ensayos o eventos.</p>
+      <div class="cta"><a class="btn" href="#cursos">Ver cursos</a><a class="btn ghost" href="#arriendos">Arrendar una sala</a></div>
+      <div class="facts" id="facts"></div>
+    </div>
+    <svg viewBox="0 0 640 420" role="img" aria-label="Ilustración del cerro Manquehua al atardecer con el espacio a sus pies">
+      <defs>
+        <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f2b"/><stop offset="1" stop-color="#e98a5c"/></linearGradient>
+        <linearGradient id="m1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8e3d2a"/><stop offset="1" stop-color="#5a2430"/></linearGradient>
+      </defs>
+      <rect width="640" height="420" fill="url(#sk)"/>
+      <circle cx="470" cy="150" r="58" fill="#f7c08a"/>
+      <circle cx="470" cy="150" r="88" fill="#f7c08a" opacity=".18"/>
+      <path d="M0 260 C90 230 150 200 230 215 C300 228 360 190 430 205 C520 222 580 200 640 210 V420 H0Z" fill="#c9806a" opacity=".55"/>
+      <path d="M40 330 C120 250 190 150 285 95 C320 75 345 80 372 110 C420 160 470 230 560 290 C590 308 620 318 640 322 V420 H40Z" fill="url(#m1)"/>
+      <path d="M285 95 C320 75 345 80 372 110 C410 152 430 190 470 240 C420 210 380 170 352 150 C330 135 310 120 285 95Z" fill="#c4552d" opacity=".7"/>
+      <path d="M0 360 C120 330 260 345 380 338 C500 330 580 345 640 350 V420 H0Z" fill="#2a1620"/>
+      <g transform="translate(200 300)">
+        <rect x="0" y="22" width="160" height="62" fill="#f6ece8"/>
+        <rect x="0" y="22" width="160" height="10" fill="#e3cfc8"/>
+        <path d="M-10 26 L80 -8 L170 26Z" fill="#c4552d"/>
+        <path d="M80 -8 L170 26 L150 26Z" fill="#8e3d2a"/>
+        <rect x="20" y="42" width="30" height="24" rx="2" fill="#f7c08a"/>
+        <rect x="110" y="42" width="30" height="24" rx="2" fill="#f7c08a"/>
+        <rect x="66" y="40" width="28" height="44" rx="2" fill="#3a1f2b"/>
+      </g>
+      <g fill="#2a1620">
+        <path d="M110 362 l14 -60 l14 60z"/><path d="M500 360 l12 -52 l12 52z"/><path d="M528 362 l9 -38 l9 38z"/>
+      </g>
+      <path d="M0 400 H640 V420 H0Z" fill="#1c1218"/>
+    </svg>
+  </div>
+</header>
+
+<section class="band" id="espacio"><div class="wrap">
+  <h2>El espacio</h2>
+  <p>Salas luminosas a los pies del cerro, equipadas para movimiento, arte y reuniones.</p>
+  <div class="salas" id="salas"></div>
+  <p class="sample">Contenido de ejemplo: reemplázalo con la información real del espacio.</p>
+</div></section>
+
+<section class="band" id="cursos" style="padding-top:0"><div class="wrap">
+  <h2>Cursos y talleres</h2>
+  <div class="filters" id="filters" role="group" aria-label="Filtrar por categoría"></div>
+  <div class="cursos" id="cursosList"></div>
+  <p class="sample">Cursos, precios y cupos de ejemplo.</p>
+</div></section>
+
+<section class="band horario" id="horario"><div class="wrap">
+  <h2>Horario semanal</h2>
+  <p>Todas las clases regulares de la semana. Toca una clase para inscribirte.</p>
+  <div class="week" id="week"></div>
+</div></section>
+
+<section class="band" id="arriendos"><div class="wrap">
+  <h2>Arriendo de salas</h2>
+  <p>Elige la sala, revisa los días disponibles y reserva por bloque.</p>
+  <div class="arr">
+    <div class="opts" id="opts" role="group" aria-label="Salas para arrendar"></div>
+    <div class="cal">
+      <div class="calhead"><button id="prev" aria-label="Mes anterior">‹</button><h3 id="mlabel"></h3><button id="next" aria-label="Mes siguiente">›</button></div>
+      <div class="grid" id="grid"></div>
+      <div class="legend"><span><i style="background:light-dark(#e6f4ec,#1d3328)"></i>Disponible</span><span><i style="background:light-dark(#fdf0d5,#3a2f17)"></i>Quedan bloques</span><span><i style="background:var(--line)"></i>Ocupado o cerrado</span></div>
+      <div id="blockArea"><p class="cupos" style="margin-top:14px">Elige un día para ver los bloques libres.</p></div>
+    </div>
+  </div>
+  <p class="sample">Precios y fechas ocupadas de ejemplo.</p>
+</div></section>
+
+<section class="band contacto" id="contacto"><div class="wrap">
+  <div><h2>Visítanos</h2><p id="dir"></p></div>
+  <div><h3>Contacto</h3><p id="contact"></p></div>
+  <div><h3>Atención</h3><p id="hours"></p></div>
+</div></section>
+<footer>Espacio Manquehua · <a href="https://www.instagram.com/espacio_manquehua/">@espacio_manquehua</a> · <a href="admin.html">Administrar</a></footer>
+
+<dialog id="dlg">
+  <form id="f" method="dialog">
+    <h2 id="ftitle" style="font-size:28px">Inscripción</h2>
+    <div class="summary" id="fsum"></div>
+    <label>Nombre y apellido<input id="fname" required autocomplete="name"></label>
+    <div class="row">
+      <label>Correo<input id="fmail" type="email" required autocomplete="email"></label>
+      <label>Teléfono<input id="fphone" type="tel" required autocomplete="tel"></label>
+    </div>
+    <div class="row" id="rentFields">
+      <label>Personas<input id="fpeople" type="number" min="1" value="10"></label>
+      <label>Tipo de actividad<select id="fkind"><option>Clase o taller</option><option>Ensayo</option><option>Reunión</option><option>Evento</option><option>Otro</option></select></label>
+    </div>
+    <label>Comentario (opcional)<textarea id="fnote" rows="3"></textarea></label>
+    <div class="actions"><button type="button" class="ghost" id="fcancel">Cancelar</button><button type="submit" id="fsend">Enviar solicitud</button></div>
+  </form>
+  <div class="done" id="done">
+    <h2 style="font-size:28px" id="dtitle">Solicitud lista</h2>
+    <p id="dtext">Envíala por WhatsApp para confirmar tu cupo. Te responderemos con los datos de pago.</p>
+    <div class="actions" style="justify-content:flex-start;margin-bottom:14px"><a class="btn" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="ghost" id="copy" type="button">Copiar mensaje</button></div>
+    <textarea id="msg" readonly aria-label="Mensaje"></textarea>
+    <p class="cupos" id="mailAlt"></p>
+    <div class="actions"><button class="ghost" id="close" type="button">Cerrar</button></div>
+  </div>
+</dialog>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
